@@ -1,0 +1,459 @@
+<title>The artifact floor in subgroup fairness evaluation</title>
+<style>
+  :root {
+    --paper:      #f6f8f7;
+    --card:       #ffffff;
+    --ink:        #101917;
+    --ink-soft:   #4a5a56;
+    --ink-faint:  #7c8c88;
+    --rule:       #d3ddda;
+    --petrol:     #0f5257;
+    --ochre:      #9a5f13;
+    --ochre-wash: #f2e9db;
+    --measure:    66ch;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0b1211; --card: #121b19; --ink: #e4ece9; --ink-soft: #9db0ab;
+      --ink-faint: #71847f; --rule: #23312e; --petrol: #58b6ae; --ochre: #d9a052;
+      --ochre-wash: #2a2216;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0b1211; --card: #121b19; --ink: #e4ece9; --ink-soft: #9db0ab;
+    --ink-faint: #71847f; --rule: #23312e; --petrol: #58b6ae; --ochre: #d9a052;
+    --ochre-wash: #2a2216;
+  }
+  :root[data-theme="light"] {
+    --paper: #f6f8f7; --card: #ffffff; --ink: #101917; --ink-soft: #4a5a56;
+    --ink-faint: #7c8c88; --rule: #d3ddda; --petrol: #0f5257; --ochre: #9a5f13;
+    --ochre-wash: #f2e9db;
+  }
+
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+    font-size: 17px; line-height: 1.62;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap {
+    max-width: var(--measure); margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(1.1rem, 4vw, 2rem) 6rem;
+    display: flex; flex-direction: column; gap: 1.5rem;
+  }
+  .mono, table, .fig figcaption b {
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .eyebrow {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: .72rem; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 0;
+  }
+  h1 {
+    font-size: clamp(1.9rem, 5.2vw, 2.7rem); line-height: 1.14; font-weight: 600;
+    letter-spacing: -.014em; text-wrap: balance; margin: 0;
+  }
+  h2 {
+    font-size: 1.28rem; font-weight: 600; letter-spacing: -.005em;
+    text-wrap: balance; margin: 2.4rem 0 0; padding-top: 1.4rem;
+    border-top: 1px solid var(--rule);
+  }
+  h3 { font-size: 1rem; font-weight: 600; margin: 1.4rem 0 -.6rem; }
+  p, ul, ol { margin: 0; }
+  ul, ol { padding-left: 1.15rem; display: flex; flex-direction: column; gap: .5rem; }
+  a { color: var(--petrol); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--petrol); outline-offset: 3px; }
+  strong { font-weight: 600; }
+  .lede { font-size: 1.14rem; color: var(--ink-soft); text-wrap: pretty; }
+  .fine { font-size: .9rem; color: var(--ink-soft); }
+
+  .claim {
+    background: var(--card); border: 1px solid var(--rule);
+    border-left: 3px solid var(--ochre);
+    padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .6rem;
+  }
+  .claim .n {
+    font-family: ui-monospace, Menlo, monospace; font-size: 2.1rem;
+    color: var(--ochre); font-variant-numeric: tabular-nums; line-height: 1;
+  }
+
+  .scroll { overflow-x: auto; border: 1px solid var(--rule); background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: .84rem; min-width: 30rem; }
+  caption {
+    text-align: left; padding: .8rem 1rem .1rem; font-size: .84rem;
+    color: var(--ink-soft); font-family: inherit;
+  }
+  th, td { padding: .44rem 1rem; text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    font-weight: 500; color: var(--ink-faint); border-bottom: 1px solid var(--rule);
+    font-size: .74rem; letter-spacing: .05em; text-transform: uppercase;
+  }
+  tbody tr + tr td { border-top: 1px solid var(--rule); }
+  td.hot { color: var(--ochre); font-weight: 600; background: var(--ochre-wash); }
+
+  .fig { margin: 0; display: flex; flex-direction: column; gap: .7rem; }
+  .fig .plot { background: var(--card); border: 1px solid var(--rule); padding: .5rem; }
+  .fig svg { display: block; width: 100%; height: auto; }
+  figcaption { font-size: .88rem; color: var(--ink-soft); text-wrap: pretty; }
+
+  details {
+    background: var(--card); border: 1px solid var(--rule); padding: .9rem 1.1rem;
+    font-size: .92rem;
+  }
+  summary { cursor: pointer; font-weight: 600; }
+  details[open] summary { margin-bottom: .7rem; }
+  pre {
+    background: var(--card); border: 1px solid var(--rule); padding: .9rem 1rem;
+    overflow-x: auto; font-size: .8rem; line-height: 1.5;
+  }
+  footer {
+    margin-top: 2rem; padding-top: 1.3rem; border-top: 1px solid var(--rule);
+    font-size: .84rem; color: var(--ink-faint);
+    display: flex; flex-direction: column; gap: .5rem;
+  }
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Research note &middot; VERITAS &middot; July 2026</p>
+  <h1>A fairness gap you can measure without any unfairness being present</h1>
+
+  <p class="lede">
+    When a reference standard is imperfect and disease prevalence differs between
+    demographic groups, a benchmark reports a subgroup performance gap for a model
+    that is <em>exactly equally good</em> in both groups. Under the reader panel the
+    field actually uses, that spurious gap is larger than most published fairness
+    findings in medical imaging. Measured on four real radiologists reading 1,016
+    real scans, it is larger still &mdash; and the independence assumption the whole
+    construction rests on is rejected on that same data.
+  </p>
+
+  <div class="claim">
+    <span class="n">0.114</span>
+    <p style="margin:0">
+      Apparent sensitivity gap between two subgroups, for one identical model, read
+      by equally accurate readers. The groups differ <strong>only</strong> in
+      prevalence (30% vs 10%). Readers are 90% accurate, arranged as two readers
+      plus adjudication on disagreement &mdash; the standard design.
+      The true gap is <strong>zero</strong>.
+    </p>
+  </div>
+
+  <h2>What is already known, and what is not</h2>
+  <p>
+    The mechanism is established. Biesheuvel, Irwig &amp; Bossuyt showed in 2007 that
+    apparent differences in test accuracy between patient subgroups may be caused by
+    reference-standard misclassification interacting with differing prevalence, and
+    that <em>&ldquo;sensitivity will spuriously appear higher and specificity spuriously
+    lower in the patient subgroups with the higher prevalence, merely because the
+    reference standard is imperfect.&rdquo;</em> Bossuyt is the author of the STARD
+    reporting standard; this is mainstream diagnostic-accuracy methodology, not a
+    fringe result.
+  </p>
+  <p>That 2007 paper does three things it does not do:</p>
+  <ul>
+    <li>It offers methodological guidance and <strong>does not quantify the effect</strong>.</li>
+    <li>It presents <strong>no empirical data</strong>.</li>
+    <li>It <strong>never mentions</strong> machine learning, artificial intelligence, or algorithmic fairness &mdash; it predates that literature entirely.</li>
+  </ul>
+  <p>
+    Meanwhile the medical-AI fairness literature computes subgroup sensitivity,
+    specificity and equity-scaled metrics across demographic groups whose prevalence
+    routinely differs by factors of two or more &mdash; and, as far as I can find, has
+    never cited it. Two mature literatures, one shared object, no contact between them.
+    This note supplies the missing quantity: <strong>how large is the artifact, and how
+    many readers does it take to get underneath it?</strong>
+  </p>
+
+  <h2>The artifact floor</h2>
+  <p>
+    Define the <strong>artifact floor</strong> as the subgroup gap a benchmark reports
+    when the model is identical in both groups. It is the noise floor of a subgroup
+    comparison: <em>a reported gap smaller than its own floor has measured the
+    reference standard, not the model.</em>
+  </p>
+
+  <figure class="fig">
+    <div class="plot">
+      <svg viewBox="0 0 640 300" role="img" aria-label="Artifact floor decreasing as reader panel size increases, for three reader accuracies">
+        <g stroke="var(--rule)" stroke-width="1">
+          <line x1="52" y1="262" x2="624" y2="262"></line>
+          <line x1="52" y1="221" x2="624" y2="221" stroke-dasharray="2 4"></line>
+          <line x1="52" y1="180" x2="624" y2="180" stroke-dasharray="2 4"></line>
+          <line x1="52" y1="98"  x2="624" y2="98"  stroke-dasharray="2 4"></line>
+          <line x1="52" y1="16"  x2="624" y2="16"  stroke-dasharray="2 4"></line>
+        </g>
+        <g fill="var(--ink-faint)" font-family="ui-monospace, Menlo, monospace" font-size="10" text-anchor="end">
+          <text x="44" y="265">0</text><text x="44" y="224">.05</text>
+          <text x="44" y="183">.10</text><text x="44" y="101">.20</text>
+          <text x="44" y="19">.30</text>
+        </g>
+        <g fill="var(--ink-faint)" font-family="ui-monospace, Menlo, monospace" font-size="10" text-anchor="middle">
+          <text x="52"  y="278">1</text><text x="109" y="278">3</text>
+          <text x="166" y="278">5</text><text x="224" y="278">7</text>
+          <text x="281" y="278">9</text><text x="395" y="278">13</text>
+          <text x="510" y="278">17</text><text x="624" y="278">21</text>
+          <text x="338" y="294" fill="var(--ink-soft)">readers per case</text>
+        </g>
+        <polyline fill="none" stroke="var(--ochre)" stroke-width="2" opacity=".45"
+          points="52.0,122.9 109.2,232.5 166.4,257.0 223.6,261.2 280.8,261.9 338.0,262.0 395.2,262.0 452.4,262.0 509.6,262.0 566.8,262.0 624.0,262.0"></polyline>
+        <polyline fill="none" stroke="var(--ochre)" stroke-width="2.4"
+          points="52.0,69.1 109.2,168.3 166.4,227.7 223.6,250.4 280.8,258.1 338.0,260.7 395.2,261.6 452.4,261.9 509.6,261.9 566.8,262.0 624.0,262.0"></polyline>
+        <polyline fill="none" stroke="var(--ochre)" stroke-width="2" opacity=".7"
+          points="52.0,50.8 109.2,106.7 166.4,171.8 223.6,215.1 280.8,238.8 338.0,250.7 395.2,256.5 452.4,259.4 509.6,260.7 566.8,261.4 624.0,261.7"></polyline>
+        <circle cx="109.2" cy="168.3" r="4.5" fill="var(--petrol)"></circle>
+        <text x="120" y="163" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="var(--petrol)">
+          field standard (2+1) = 0.114
+        </text>
+        <g font-family="ui-monospace, Menlo, monospace" font-size="10" fill="var(--ochre)">
+          <text x="60" y="46">readers 85% accurate</text>
+          <text x="60" y="88" opacity=".85">90%</text>
+          <text x="60" y="134" opacity=".7">95%</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      <b>Artifact floor vs. panel size.</b> Spurious sensitivity gap for an identical
+      model, prevalence 30% vs 10%. Readers are assumed conditionally
+      independent &mdash; the best case, since readers who share an image share their
+      mistakes. The marked point is the design the field actually uses.
+    </figcaption>
+  </figure>
+
+  <h2>Two readers plus adjudication is three readers</h2>
+  <p>
+    A useful thing fell out of the algebra. The near-universal &ldquo;2&nbsp;+&nbsp;1&rdquo;
+    protocol &mdash; two independent readers, a third adjudicating disagreements &mdash;
+    is <strong>exactly</strong> a three-reader majority vote when the adjudicator is
+    equally accurate. If the two agree, a third could not overturn a 2-of-3 majority;
+    if they disagree, the third decides. It is K&nbsp;=&nbsp;3 evaluated lazily.
+  </p>
+  <p>
+    That is mildly good news and sharply bad news. Good: the standard design is
+    stronger than &ldquo;two readers&rdquo; sounds. Bad: three readers is precisely the
+    <em>just-identified</em> case &mdash; with a 2<sup>K</sup>&nbsp;&minus;&nbsp;1 = 7 cell
+    response table and 2K&nbsp;+&nbsp;1 = 7 parameters, there are zero degrees of freedom
+    left. Enough readers to estimate the reference standard's own error rate; never
+    enough to test the assumption that produced the estimate.
+  </p>
+
+  <div class="scroll">
+    <table>
+      <caption>Artifact floor under the field-standard design, by reader accuracy and prevalence contrast.</caption>
+      <thead>
+        <tr><th>reader accuracy</th><th>30% vs 10%</th><th>20% vs 10%</th><th>15% vs 10%</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.95</td><td>0.036</td><td>0.027</td><td>0.018</td></tr>
+        <tr><td>0.90</td><td class="hot">0.114</td><td>0.082</td><td>0.052</td></tr>
+        <tr><td>0.85</td><td class="hot">0.189</td><td class="hot">0.130</td><td>0.080</td></tr>
+        <tr><td>0.80</td><td class="hot">0.238</td><td class="hot">0.155</td><td>0.091</td></tr>
+        <tr><td>0.75</td><td class="hot">0.259</td><td class="hot">0.160</td><td>0.090</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The design rule</h2>
+  <p>
+    Inverting the floor gives the operationally useful question: <em>how many readers
+    per case does a study need before a subgroup gap of a given size carries
+    information?</em>
+  </p>
+
+  <div class="scroll">
+    <table>
+      <caption>Smallest odd panel whose artifact floor falls below the reported gap. Prevalence 30% vs 10%.</caption>
+      <thead>
+        <tr><th>reported gap</th><th>acc 0.95</th><th>acc 0.90</th><th>acc 0.85</th><th>acc 0.80</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.20</td><td>1</td><td>3</td><td>3</td><td>5</td></tr>
+        <tr><td>0.15</td><td>3</td><td>3</td><td>5</td><td>7</td></tr>
+        <tr><td>0.10</td><td>3</td><td>5</td><td>7</td><td>9</td></tr>
+        <tr><td>0.05</td><td>3</td><td>5</td><td class="hot">9</td><td class="hot">13</td></tr>
+        <tr><td>0.02</td><td>5</td><td>7</td><td class="hot">11</td><td class="hot">17</td></tr>
+        <tr><td>0.01</td><td>5</td><td>9</td><td class="hot">13</td><td class="hot">19</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    To defend a five-point subgroup gap with readers who agree with truth 85% of the
+    time, a study needs <strong>nine readers per case</strong>. The field uses the
+    equivalent of three.
+  </p>
+
+  <h2>Measured on real radiologists</h2>
+  <p>
+    Everything above treats reader accuracy as a parameter. It does not have to be.
+    <strong>LIDC-IDRI</strong> (Armato et&nbsp;al., <em>Med Phys</em> 2011) had four
+    thoracic radiologists read every scan independently, and distributes the
+    annotations without the image volumes &mdash; making it the one genuinely ungated
+    source of real per-reader labels. Parsing all 1,319 annotation files recovers
+    exactly the documented 1,018 series; 1,016 have all four reads.
+  </p>
+  <p>
+    Binary task, chosen because it needs no cross-reader spatial matching and so
+    introduces no tuning parameter: <em>does this scan contain a nodule
+    &ge;&nbsp;3&nbsp;mm?</em> In the LIDC protocol only nodules &ge;&nbsp;3&nbsp;mm
+    receive a characteristics block, so its presence in a reading session is exactly
+    that radiologist's answer.
+  </p>
+
+  <div class="claim">
+    <span class="n">28.5%</span>
+    <p style="margin:0">
+      of scans on which the four radiologists <strong>do not agree</strong> about
+      whether a nodule &ge;&nbsp;3&nbsp;mm is present at all. Unanimity on 726 of
+      1,016 scans.
+    </p>
+  </div>
+
+  <p>
+    Fitting a two-class latent model to the 2<sup>4</sup>&nbsp;=&nbsp;16-cell response
+    table gives, per radiologist:
+  </p>
+
+  <div class="scroll">
+    <table>
+      <caption>Latent-class estimates, LIDC-IDRI. Identical across 12 random starts to three decimals.</caption>
+      <thead><tr><th>reader</th><th>sensitivity</th><th>specificity</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>0.960</td><td>0.801</td></tr>
+        <tr><td>2</td><td>0.972</td><td>0.800</td></tr>
+        <tr><td>3</td><td>0.936</td><td>0.739</td></tr>
+        <tr><td>4</td><td>0.923</td><td>0.806</td></tr>
+        <tr><td><strong>mean</strong></td><td><strong>0.948</strong></td><td class="hot">0.787</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    Specificity, not sensitivity, is the weak axis &mdash; these radiologists mark
+    nodules where the latent class says there are none. That matters, because
+    reference <em>false positives</em> are what drive the artifact. Substituting the
+    measured values into the floor makes the problem <strong>worse than the
+    parametric estimate</strong>:
+  </p>
+
+  <div class="scroll">
+    <table>
+      <caption>Artifact floor at measured radiologist accuracy, three-reader reference.</caption>
+      <thead><tr><th>prevalence contrast</th><th>artifact floor</th></tr></thead>
+      <tbody>
+        <tr><td>30% vs 10%</td><td class="hot">0.239</td></tr>
+        <tr><td>20% vs 10%</td><td class="hot">0.156</td></tr>
+        <tr><td>15% vs 10%</td><td class="hot">0.092</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fine">
+    The prevalence contrasts are illustrative &mdash; LIDC's own prevalence is 0.72.
+    These pair <em>measured</em> reader accuracy with <em>hypothetical</em> subgroup
+    prevalences, which is stated rather than hidden.
+  </p>
+
+  <h3>The assumption fails, and it is testable precisely here</h3>
+  <p>
+    Four readers give 15 free cells against 9 parameters &mdash; <strong>6 degrees of
+    freedom</strong>. K&nbsp;=&nbsp;4 is the smallest panel where conditional
+    independence can be <em>tested</em> rather than assumed. It fails:
+  </p>
+  <pre>G&sup2; = 44.1 on 6 df          asymptotic p = 7e-08
+smallest expected cell = 7.66   (cells &lt; 5: 0 of 16)
+parametric bootstrap null: median 5.4, 95th pct 12.6
+observed exceeded in 0 of 2000 null draws  ->  p &lt;= 0.0005</pre>
+  <p>
+    The residuals say what kind of failure it is: unanimous-negative is
+    over-observed (132 vs 109 expected) and every single-reader-positive cell is
+    under-observed. Readers cluster more than independence permits &mdash; the
+    signature of shared, image-driven error.
+  </p>
+  <p>
+    <strong>The honest reading, stated before the conclusion:</strong> LIDC used a
+    two-phase protocol in which each radiologist revised their marks after seeing the
+    other three's, and the released annotations are the phase-2 ones. Dependence is
+    therefore expected <em>by design</em>. This is not a discovery about
+    radiologists. It is a demonstration that the canonical public multi-reader
+    dataset violates the assumption that every consensus label built from it, and
+    every latent-class treatment of it, silently relies on.
+  </p>
+
+  <h2>More cases do not help</h2>
+  <p>
+    The floor is a bias, not a variance. Sample size moves the confidence interval; it
+    does not move the number the interval is centred on. Simulating readers and a model
+    directly, at a 3-reader panel with 90%-accurate readers:
+  </p>
+  <pre>true subgroup gap ............ 0.0000
+closed-form apparent gap ..... 0.1143   &lt;- independent of n
+
+n = 500       measured 0.1046   95% CI half-width 0.1240
+n = 200,000   measured 0.1140   95% CI half-width 0.0065</pre>
+  <p>
+    A four-hundred-fold increase in cases tightens the interval nineteen-fold around a
+    value that is not the answer. This is the ordinary experimental fact that you cannot
+    fix a systematic error by collecting more statistics &mdash; applied to a field whose
+    central instinct is that more data is better.
+  </p>
+  <p>
+    The effect also reverses signs. A model genuinely <em>eight points better</em> for the
+    lower-prevalence group is measured as <em>five points worse</em>.
+  </p>
+
+  <h2>What this does not show</h2>
+  <ul>
+    <li>
+      <strong>No published finding is claimed to be wrong here.</strong> These are closed-form
+      and simulation results over plausible parameters. Whether any specific reported
+      disparity is an artifact is an empirical question requiring that study's reader data.
+    </li>
+    <li>
+      <strong>The mechanism is not new.</strong> It is Biesheuvel et&nbsp;al. 2007. The
+      contribution is quantification, the design rule, and the observation that the AI
+      fairness literature is not aware of it.
+    </li>
+    <li>
+      <strong>Conditional independence is assumed, and it is false in imaging.</strong>
+      Readers looking at the same degraded image err together. Correlated error makes
+      the constructed reference worse, so every floor here is a <em>lower bound</em>.
+    </li>
+    <li>
+      <strong>Reader accuracy is a parameter, not a measurement.</strong> Establishing it for a
+      real task needs multi-reader data, which is exactly what most benchmarks discard.
+    </li>
+  </ul>
+
+  <details>
+    <summary>Reproduce it</summary>
+    <p style="margin:.4rem 0 .7rem">
+      Pure functions, no I/O; 14 tests including a 400,000-sample Monte Carlo that
+      re-derives the closed form from simulated readers, so an algebra error cannot
+      pass silently.
+    </p>
+    <pre>cd research/reference_artifact
+python -m pytest test_floor.py -q     # 14 passed
+python results.py                     # regenerates every number above</pre>
+  </details>
+
+  <footer>
+    <p style="margin:0">
+      Biesheuvel C, Irwig L, Bossuyt P. <em>Observed differences in diagnostic test
+      accuracy between patient subgroups: is it real or due to reference standard
+      misclassification?</em> Clin Chem. 2007;53(10):1725&ndash;9.
+    </p>
+    <p style="margin:0">
+      Armato SG 3rd, et&nbsp;al. <em>The Lung Image Database Consortium (LIDC) and
+      Image Database Resource Initiative (IDRI): a completed reference database of
+      lung nodules on CT scans.</em> Med Phys. 2011;38(2):915&ndash;31.
+      Data used under CC&nbsp;BY&nbsp;3.0.
+    </p>
+    <p style="margin:0">
+      Produced with VERITAS &mdash; a validation harness that retains individual reader
+      reads rather than collapsing them to a consensus label, which is the precondition
+      for computing any of this after the fact.
+    </p>
+  </footer>
+
+</div>
