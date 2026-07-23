@@ -1,0 +1,413 @@
+<title>The artifact floor — subgroup fairness under an imperfect reference standard</title>
+<style>
+  :root {
+    --paper:#f4f7f6; --card:#ffffff; --card-2:#eef3f1;
+    --ink:#0f1917; --ink-soft:#46564f; --ink-faint:#7a8a84;
+    --rule:#d2dcd8; --rule-strong:#b7c5bf;
+    --petrol:#0f5257; --petrol-ink:#0b3d41;
+    --ochre:#9a5f13; --ochre-wash:#f3ebdb;
+    --pass:#1f6f4a; --pass-wash:#e4f0e8;
+    --warn:#8f4a10; --warn-wash:#f6e7d6;
+    --shadow:0 1px 2px rgba(16,32,28,.05), 0 8px 30px rgba(16,32,28,.06);
+    --measure:70ch;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#0a110f; --card:#111b18; --card-2:#0d1613;
+      --ink:#e6ede9; --ink-soft:#9db0aa; --ink-faint:#6d807a;
+      --rule:#213029; --rule-strong:#2d3f37;
+      --petrol:#5cb8b0; --petrol-ink:#8fd6cf;
+      --ochre:#d9a052; --ochre-wash:#241d10;
+      --pass:#57c493; --pass-wash:#0f2018;
+      --warn:#e0a35f; --warn-wash:#251a0f;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 34px rgba(0,0,0,.34);
+    }
+  }
+  :root[data-theme="light"]{
+    --paper:#f4f7f6; --card:#ffffff; --card-2:#eef3f1;
+    --ink:#0f1917; --ink-soft:#46564f; --ink-faint:#7a8a84;
+    --rule:#d2dcd8; --rule-strong:#b7c5bf;
+    --petrol:#0f5257; --petrol-ink:#0b3d41; --ochre:#9a5f13; --ochre-wash:#f3ebdb;
+    --pass:#1f6f4a; --pass-wash:#e4f0e8; --warn:#8f4a10; --warn-wash:#f6e7d6;
+    --shadow:0 1px 2px rgba(16,32,28,.05), 0 8px 30px rgba(16,32,28,.06);
+  }
+  :root[data-theme="dark"]{
+    --paper:#0a110f; --card:#111b18; --card-2:#0d1613;
+    --ink:#e6ede9; --ink-soft:#9db0aa; --ink-faint:#6d807a;
+    --rule:#213029; --rule-strong:#2d3f37;
+    --petrol:#5cb8b0; --petrol-ink:#8fd6cf; --ochre:#d9a052; --ochre-wash:#241d10;
+    --pass:#57c493; --pass-wash:#0f2018; --warn:#e0a35f; --warn-wash:#251a0f;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 34px rgba(0,0,0,.34);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--paper); color:var(--ink); font-family:var(--serif);
+    font-size:17px; line-height:1.6; -webkit-text-size-adjust:100%;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--measure); margin:0 auto; padding:clamp(2.2rem,5vw,4.5rem) clamp(1.05rem,4vw,2rem) 5rem; display:flex; flex-direction:column; gap:1.35rem}
+  .mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:var(--mono); font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); margin:0}
+  h1{font-family:var(--serif); font-size:clamp(1.95rem,5.4vw,2.85rem); line-height:1.1; font-weight:600; letter-spacing:-.015em; text-wrap:balance; margin:.1rem 0 0}
+  h2{font-size:1.24rem; font-weight:600; letter-spacing:-.005em; text-wrap:balance; margin:2.2rem 0 0; padding-top:1.3rem; border-top:1px solid var(--rule)}
+  h3{font-size:.98rem; font-weight:600; margin:0}
+  p{margin:0} a{color:var(--petrol); text-underline-offset:2px}
+  .lede{font-size:1.14rem; color:var(--ink-soft); text-wrap:pretty}
+  .fine{font-size:.88rem; color:var(--ink-soft)}
+  em{font-style:italic}
+
+  /* ---- instrument ---- */
+  .instrument{background:var(--card); border:1px solid var(--rule); border-radius:14px; box-shadow:var(--shadow); overflow:hidden}
+  .deck{display:grid; grid-template-columns:1fr; gap:0}
+  @media(min-width:720px){ .deck{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)} }
+  .controls{padding:1.3rem 1.35rem; display:flex; flex-direction:column; gap:1.15rem; border-bottom:1px solid var(--rule)}
+  @media(min-width:720px){ .controls{border-bottom:none; border-right:1px solid var(--rule)} }
+  .readout{padding:1.3rem 1.35rem; display:flex; flex-direction:column; gap:1rem; background:var(--card-2)}
+
+  .ctl{display:flex; flex-direction:column; gap:.42rem}
+  .ctl-head{display:flex; justify-content:space-between; align-items:baseline; gap:.6rem}
+  .ctl-head label{font-size:.82rem; font-weight:600; color:var(--ink)}
+  .ctl-val{font-family:var(--mono); font-size:.82rem; color:var(--petrol); font-weight:600; font-variant-numeric:tabular-nums}
+  .ctl .hint{font-size:.72rem; color:var(--ink-faint); line-height:1.4}
+
+  input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:4px; border-radius:4px; background:var(--rule-strong); outline:none; margin:.35rem 0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:18px; height:18px; border-radius:50%; background:var(--petrol); border:2px solid var(--card); box-shadow:0 1px 3px rgba(0,0,0,.25); cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--petrol); border:2px solid var(--card); cursor:pointer}
+  input[type=range].ochre::-webkit-slider-thumb{background:var(--ochre)}
+  input[type=range].ochre::-moz-range-thumb{background:var(--ochre)}
+  input[type=range]:focus-visible{outline:2px solid var(--petrol); outline-offset:4px}
+
+  .seg{display:flex; gap:.3rem; background:var(--card-2); border:1px solid var(--rule); border-radius:9px; padding:.25rem}
+  .seg button{flex:1; font-family:var(--serif); font-size:.78rem; font-weight:600; color:var(--ink-soft); background:transparent; border:none; border-radius:6px; padding:.42rem .3rem; cursor:pointer; transition:background .15s,color .15s}
+  .seg button[aria-pressed="true"]{background:var(--petrol); color:#fff}
+  :root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#06110e}
+  @media(prefers-color-scheme:dark){ .seg button[aria-pressed="true"]{color:#06110e} }
+
+  .preset{align-self:flex-start; font-family:var(--mono); font-size:.7rem; letter-spacing:.03em; color:var(--petrol); background:transparent; border:1px dashed var(--rule-strong); border-radius:999px; padding:.34rem .7rem; cursor:pointer; transition:background .15s}
+  .preset:hover{background:var(--card-2)}
+  .preset:focus-visible{outline:2px solid var(--petrol); outline-offset:3px}
+
+  .floor-label{font-family:var(--mono); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint)}
+  .floor-num{font-family:var(--mono); font-size:clamp(3rem,11vw,4.4rem); line-height:.95; font-weight:600; color:var(--ochre); font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+  .floor-num.calm{color:var(--petrol)}
+  .floor-cap{font-size:.9rem; color:var(--ink-soft); text-wrap:pretty}
+  .refline{font-family:var(--mono); font-size:.76rem; color:var(--ink-soft); display:flex; flex-wrap:wrap; gap:.1rem 1.1rem; padding-top:.2rem; border-top:1px dotted var(--rule)}
+  .refline b{color:var(--ink); font-weight:600}
+
+  .gate{background:var(--card); border:1px solid var(--rule); border-radius:11px; padding:.95rem 1rem; display:flex; flex-direction:column; gap:.7rem}
+  .gate .row{display:flex; align-items:baseline; justify-content:space-between; gap:.6rem; flex-wrap:wrap}
+  .gate .q{font-size:.86rem; color:var(--ink-soft)}
+  .pill{display:inline-flex; align-items:center; gap:.4rem; font-family:var(--mono); font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:.32rem .6rem; border-radius:999px; border:1px solid transparent}
+  .pill.warn{color:var(--warn); background:var(--warn-wash); border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+  .pill.pass{color:var(--pass); background:var(--pass-wash); border-color:color-mix(in srgb,var(--pass) 30%,transparent)}
+  .pill .dot{width:7px; height:7px; border-radius:50%; background:currentColor}
+  .verdict-txt{font-size:.88rem; color:var(--ink); text-wrap:pretty}
+  .verdict-txt b{color:var(--ochre)}
+
+  figure{margin:0}
+  .chartwrap{padding:1.1rem 1.35rem 1.3rem; border-top:1px solid var(--rule); background:var(--card)}
+  canvas{display:block; width:100%; height:auto}
+  figcaption{font-size:.82rem; color:var(--ink-soft); margin-top:.6rem; text-wrap:pretty}
+
+  /* ---- data cards ---- */
+  .grid2{display:grid; grid-template-columns:1fr; gap:.9rem}
+  @media(min-width:620px){ .grid2{grid-template-columns:1fr 1fr} }
+  .stat{background:var(--card); border:1px solid var(--rule); border-left:3px solid var(--ochre); border-radius:10px; padding:1rem 1.1rem; display:flex; flex-direction:column; gap:.35rem}
+  .stat .n{font-family:var(--mono); font-size:1.9rem; font-weight:600; color:var(--ochre); line-height:1; font-variant-numeric:tabular-nums}
+  .stat .t{font-size:.86rem; color:var(--ink-soft); text-wrap:pretty}
+
+  .scroll{overflow-x:auto; border:1px solid var(--rule); border-radius:10px; background:var(--card)}
+  table{border-collapse:collapse; width:100%; font-size:.82rem; min-width:22rem}
+  caption{text-align:left; padding:.75rem 1rem .1rem; font-size:.82rem; color:var(--ink-soft)}
+  th,td{padding:.42rem 1rem; text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums}
+  th:first-child,td:first-child{text-align:left; font-family:var(--serif)}
+  thead th{font-weight:500; color:var(--ink-faint); border-bottom:1px solid var(--rule); font-size:.72rem; letter-spacing:.05em; text-transform:uppercase}
+  tbody tr+tr td{border-top:1px solid var(--rule)}
+  td.hot{color:var(--ochre); font-weight:600}
+
+  .known{background:var(--card); border:1px solid var(--rule); border-radius:11px; padding:1.1rem 1.2rem; display:flex; flex-direction:column; gap:.7rem}
+  .known ul{margin:0; padding-left:1.1rem; display:flex; flex-direction:column; gap:.5rem; font-size:.92rem}
+  .known li b{color:var(--ink)}
+  .tag{font-family:var(--mono); font-size:.64rem; letter-spacing:.08em; text-transform:uppercase; padding:.16rem .45rem; border-radius:5px; margin-right:.15rem}
+  .tag.known{background:var(--card-2); color:var(--ink-faint); border:1px solid var(--rule)}
+  .tag.new{background:var(--ochre-wash); color:var(--ochre)}
+  .tag.open{background:var(--warn-wash); color:var(--warn)}
+
+  footer{margin-top:1.6rem; padding-top:1.2rem; border-top:1px solid var(--rule); font-size:.82rem; color:var(--ink-faint); display:flex; flex-direction:column; gap:.55rem}
+  footer em{color:var(--ink-soft)}
+  @media(prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+
+  <header style="display:flex;flex-direction:column;gap:.7rem">
+    <p class="eyebrow">VERITAS · interactive research note</p>
+    <h1>A fairness gap you can measure with no unfairness present</h1>
+    <p class="lede">When the reference standard is imperfect and disease prevalence differs
+      between two groups, a benchmark reports a subgroup performance gap for a model that is
+      <em>exactly equally good</em> in both. Move the panel below: the number on the right is the
+      gap you would measure for an identical model — the <strong>artifact floor</strong>. A reported
+      gap beneath it has measured the labels, not the model.</p>
+  </header>
+
+  <!-- ================= INSTRUMENT ================= -->
+  <figure class="instrument" aria-label="Interactive artifact-floor calculator">
+    <div class="deck">
+      <!-- controls -->
+      <div class="controls">
+        <div class="ctl">
+          <div class="ctl-head"><label for="se">Reader sensitivity</label><span class="ctl-val" id="se_v">0.90</span></div>
+          <input type="range" id="se" min="50" max="99" value="90" step="1" aria-describedby="se_h">
+          <div class="hint" id="se_h">P(reader marks positive | truly positive), per reader.</div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="sp">Reader specificity</label><span class="ctl-val" id="sp_v">0.90</span></div>
+          <input type="range" id="sp" min="50" max="99" value="90" step="1" class="ochre" aria-describedby="sp_h">
+          <div class="hint" id="sp_h">The weak axis in real reads: reference <em>false positives</em> drive the artifact.</div>
+        </div>
+        <button class="preset" id="lidc" type="button">↳ load measured LIDC radiologists · Se 0.948 / Sp 0.787</button>
+
+        <div class="ctl">
+          <div class="ctl-head"><label for="pa">Prevalence · group A</label><span class="ctl-val" id="pa_v">30%</span></div>
+          <input type="range" id="pa" min="1" max="50" value="30" step="1">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="pb">Prevalence · group B</label><span class="ctl-val" id="pb_v">10%</span></div>
+          <input type="range" id="pb" min="1" max="50" value="10" step="1">
+        </div>
+
+        <div class="ctl">
+          <div class="ctl-head"><label id="dl">Reader panel</label><span class="ctl-val" id="k_v">3 (2+1)</span></div>
+          <div class="seg" role="group" aria-labelledby="dl">
+            <button type="button" id="d_field" aria-pressed="true">2 + 1 adjudication</button>
+            <button type="button" id="d_maj" aria-pressed="false">K-reader majority</button>
+          </div>
+          <input type="range" id="k" min="1" max="21" value="3" step="2" hidden aria-label="readers in majority panel">
+          <div class="hint">Two readers plus a third on disagreement is <em>algebraically</em> a 3-reader majority — the field standard.</div>
+        </div>
+      </div>
+
+      <!-- readout -->
+      <div class="readout" aria-live="polite">
+        <div>
+          <div class="floor-label">artifact floor · apparent sensitivity gap</div>
+          <div class="floor-num" id="floor">0.114</div>
+          <div class="floor-cap" id="floor_cap">For a model identical in both groups. The true gap is zero.</div>
+        </div>
+        <div class="refline">
+          <span>constructed reference:</span>
+          <span>Se<sub>ref</sub> <b id="seref">0.972</b></span>
+          <span>Sp<sub>ref</sub> <b id="spref">0.972</b></span>
+        </div>
+
+        <div class="gate">
+          <div class="ctl">
+            <div class="ctl-head"><label for="gap">A study reports a gap of</label><span class="ctl-val" id="gap_v">0.05</span></div>
+            <input type="range" id="gap" min="0" max="30" value="5" step="1" class="ochre">
+          </div>
+          <div class="row">
+            <span class="pill warn" id="pill"><span class="dot"></span><span id="pill_t">below its floor</span></span>
+            <span class="q" id="need"></span>
+          </div>
+          <p class="verdict-txt" id="verdict"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="chartwrap">
+      <canvas id="decay" width="900" height="300" role="img"
+        aria-label="Artifact floor falling as the reader panel grows, at the current settings"></canvas>
+      <figcaption>Artifact floor vs. panel size at the current reader accuracy and prevalences.
+        Readers are assumed conditionally independent — the <em>best</em> case, since readers who
+        share an image share their mistakes. The dot marks your current panel.</figcaption>
+    </div>
+  </figure>
+
+  <!-- ================= LIDC ================= -->
+  <h2>Measured on four real radiologists</h2>
+  <p>Reader accuracy above is a dial. It doesn't have to be. <strong>LIDC-IDRI</strong> had four
+    thoracic radiologists read 1,016 CT scans independently and releases the annotations without the
+    images — the one ungated source of real per-reader labels. Binary task: <em>is a nodule ≥3&nbsp;mm
+    present?</em></p>
+
+  <div class="grid2">
+    <div class="stat"><span class="n">28.5%</span><span class="t">of scans on which the four radiologists <b>disagree</b> about whether a ≥3&nbsp;mm nodule is present at all. Unanimity on 726 of 1,016.</span></div>
+    <div class="stat"><span class="n">0.239</span><span class="t">artifact floor at their <b>measured</b> accuracy, 3-reader reference, for a 30%-vs-10% prevalence contrast — worse than the parametric guess. (Press the LIDC button above.)</span></div>
+  </div>
+
+  <div class="scroll" style="margin-top:.2rem">
+    <table>
+      <caption>Latent-class reader estimates, LIDC-IDRI — identical across 12 random starts.</caption>
+      <thead><tr><th>reader</th><th>sensitivity</th><th>specificity</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>0.960</td><td>0.801</td></tr>
+        <tr><td>2</td><td>0.972</td><td>0.800</td></tr>
+        <tr><td>3</td><td>0.936</td><td>0.739</td></tr>
+        <tr><td>4</td><td>0.923</td><td>0.806</td></tr>
+        <tr><td>mean</td><td>0.948</td><td class="hot">0.787</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fine">The conditional-independence assumption the whole construction rests on is
+    <strong>rejected</strong> on this same data: G²&nbsp;=&nbsp;44.1 on 6 df, p&nbsp;≈&nbsp;7e-8
+    (parametric bootstrap p&nbsp;≤&nbsp;0.0005). LIDC's phase-2 reads were made with the other
+    radiologists' marks visible, so dependence is expected by design — the point is that the
+    canonical public multi-reader dataset violates the assumption every consensus label built from
+    it silently relies on.</p>
+
+  <!-- ================= HONESTY ================= -->
+  <h2>What is known, what is new, what is open</h2>
+  <div class="known">
+    <ul>
+      <li><span class="tag known">known</span><b>The mechanism.</b> Biesheuvel, Irwig &amp; Bossuyt (<em>Clin Chem</em> 2007): an imperfect reference interacting with differing prevalence spuriously shifts apparent sensitivity and specificity. Bossuyt authored STARD. This is not a discovery.</li>
+      <li><span class="tag new">new</span><b>Quantification &amp; a design rule.</b> The closed-form floor (validated by a 400,000-sample Monte Carlo), the reader-count needed to get beneath a target gap, the floor at measured radiologist accuracy, and the observation that the AI-fairness literature computing these gaps has never cited the mechanism.</li>
+      <li><span class="tag open">open</span><b>Correlated reader error.</b> The floor assumes independent readers. Real readers share image-driven error, which only makes the reference <em>worse</em> — so every number here is a <em>lower bound</em>. Quantifying that from real data is the honest frontier, not a solved problem.</li>
+    </ul>
+    <p class="fine">The prevalence contrasts are illustrative: LIDC's own prevalence is 0.72, so the
+      0.239 figure pairs <em>measured</em> accuracy with <em>hypothetical</em> subgroup prevalences —
+      stated, not hidden. No published finding is claimed here to be wrong; whether a specific reported
+      disparity is an artifact is an empirical question needing that study's reader data.</p>
+  </div>
+
+  <footer>
+    <p><em>Why a tool, not just a note:</em> computing any of this after the fact needs the individual
+      reader reads. Most validation pipelines collapse them to one consensus label and throw the rest
+      away. <strong>VERITAS</strong> retains and audits the reads under a tamper-evident provenance
+      ledger — the precondition for measuring the ground truth's own accuracy.</p>
+    <p>Biesheuvel C, Irwig L, Bossuyt P. <em>Observed differences in diagnostic test accuracy between
+      patient subgroups…</em> Clin Chem 2007;53(10):1725–9. · Armato SG 3rd, et al. <em>The Lung Image
+      Database Consortium (LIDC/IDRI).</em> Med Phys 2011;38(2):915–31. Data used under CC BY 3.0.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var C = {}; // combination cache
+  function comb(n,k){ if(k<0||k>n) return 0; k=Math.min(k,n-k); var key=n+"_"+k; if(C[key]!=null) return C[key];
+    var r=1; for(var i=0;i<k;i++){ r=r*(n-i)/(i+1); } return C[key]=r; }
+
+  function majorityRef(a,b,readers){
+    var need=Math.floor(readers/2)+1, se=0, sp=0, m;
+    for(m=need;m<=readers;m++){
+      se+=comb(readers,m)*Math.pow(a,m)*Math.pow(1-a,readers-m);
+      sp+=comb(readers,m)*Math.pow(b,m)*Math.pow(1-b,readers-m);
+    }
+    return [se,sp];
+  }
+  var SE_M=0.90, SP_M=0.90;               // the model, held identical across groups
+  function appSens(prev,seRef,spRef){
+    var joint=prev*SE_M*seRef + (1-prev)*(1-SP_M)*(1-spRef);
+    var marg =prev*seRef      + (1-prev)*(1-spRef);
+    return marg===0? NaN : joint/marg;
+  }
+  function floorAt(prevA,prevB,seRef,spRef){ return appSens(prevA,seRef,spRef)-appSens(prevB,seRef,spRef); }
+  function refFor(a,b,panel){ return majorityRef(a,b, panel==="field"?3:state.k); }
+  function readersReq(gap,pa,pb,a,b){
+    if(a<=0.5||b<=0.5) return null;
+    for(var r=1;r<=199;r+=2){ var q=majorityRef(a,b,r); if(Math.abs(floorAt(pa,pb,q[0],q[1]))<Math.abs(gap)) return r; }
+    return null;
+  }
+
+  var state={ se:0.90, sp:0.90, pa:0.30, pb:0.10, panel:"field", k:3, gap:0.05 };
+  var $=function(id){ return document.getElementById(id); };
+  function fmt3(x){ return (x<0?"−":"")+Math.abs(x).toFixed(3); }
+
+  function render(){
+    var ref=refFor(state.se,state.sp,state.panel), seRef=ref[0], spRef=ref[1];
+    var floor=floorAt(state.pa,state.pb,seRef,spRef);
+    var af=Math.abs(floor);
+
+    $("se_v").textContent=state.se.toFixed(3);
+    $("sp_v").textContent=state.sp.toFixed(3);
+    $("pa_v").textContent=Math.round(state.pa*100)+"%";
+    $("pb_v").textContent=Math.round(state.pb*100)+"%";
+    $("k_v").textContent=state.panel==="field"?"3 (2+1)":state.k+" readers";
+    $("gap_v").textContent=state.gap.toFixed(2);
+
+    $("floor").textContent=fmt3(floor);
+    $("floor").className="floor-num"+(af<0.02?" calm":"");
+    $("seref").textContent=seRef.toFixed(3);
+    $("spref").textContent=spRef.toFixed(3);
+
+    // the gate
+    var below = state.gap < af;
+    var pill=$("pill"), vt=$("verdict");
+    pill.className="pill "+(below?"warn":"pass");
+    $("pill_t").textContent = below? "below its floor" : "clears the floor";
+    if(state.gap===0){
+      vt.innerHTML="A reported gap of <b>0.00</b> is definitionally at the floor.";
+    } else if(below){
+      vt.innerHTML="A reported gap of <b>"+state.gap.toFixed(2)+"</b> is smaller than this panel's floor of <b>"+af.toFixed(3)+"</b> — it carries no information about the model.";
+    } else {
+      vt.innerHTML="A reported gap of <b>"+state.gap.toFixed(2)+"</b> exceeds the floor of "+af.toFixed(3)+" — large enough that label noise alone can't explain it here.";
+    }
+    var need=readersReq(state.gap,state.pa,state.pb,state.se,state.sp);
+    $("need").textContent = state.gap===0? "" :
+      (need==null? "no panel ≤199 gets beneath it" : "needs ≈ "+need+" readers/case to interpret");
+
+    drawDecay(seRef,spRef);
+  }
+
+  function drawDecay(){
+    var cv=$("decay"), ctx=cv.getContext("2d");
+    var cs=getComputedStyle(document.documentElement);
+    var col={ ink:cs.getPropertyValue("--ink-faint").trim(), rule:cs.getPropertyValue("--rule").trim(),
+      ochre:cs.getPropertyValue("--ochre").trim(), petrol:cs.getPropertyValue("--petrol").trim() };
+    var dpr=Math.min(window.devicePixelRatio||1,2), W=cv.clientWidth||900, H=300;
+    cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+
+    var pad={l:44,r:16,t:16,b:30}, maxK=21;
+    var pts=[]; for(var r=1;r<=maxK;r+=2){ var q=majorityRef(state.se,state.sp,r); pts.push([r,Math.abs(floorAt(state.pa,state.pb,q[0],q[1]))]); }
+    var ymax=Math.max(0.30, Math.ceil(pts[0][1]*10)/10);
+    var X=function(k){ return pad.l+(k-1)/(maxK-1)*(W-pad.l-pad.r); };
+    var Y=function(v){ return H-pad.b-(v/ymax)*(H-pad.t-pad.b); };
+
+    ctx.font="10px ui-monospace,Menlo,monospace"; ctx.fillStyle=col.ink; ctx.strokeStyle=col.rule; ctx.lineWidth=1;
+    var g,gy; for(g=0; g<=ymax+1e-9; g+=(ymax<=0.3?0.05:0.1)){ gy=Y(g);
+      ctx.globalAlpha=.6; ctx.beginPath(); ctx.moveTo(pad.l,gy); ctx.lineTo(W-pad.r,gy); ctx.stroke(); ctx.globalAlpha=1;
+      ctx.textAlign="right"; ctx.textBaseline="middle"; ctx.fillText(g.toFixed(2),pad.l-7,gy); }
+    ctx.textAlign="center"; ctx.textBaseline="top";
+    [1,3,5,7,9,13,17,21].forEach(function(k){ ctx.fillText(k,X(k),H-pad.b+7); });
+    ctx.fillText("readers per case",(pad.l+W-pad.r)/2,H-pad.b+18);
+
+    ctx.strokeStyle=col.ochre; ctx.lineWidth=2.4; ctx.beginPath();
+    pts.forEach(function(p,i){ var x=X(p[0]),y=Y(p[1]); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke();
+
+    var curK=state.panel==="field"?3:state.k, q=majorityRef(state.se,state.sp,curK),
+        cf=Math.abs(floorAt(state.pa,state.pb,q[0],q[1]));
+    var cx=X(curK), cy=Y(Math.min(cf,ymax));
+    ctx.fillStyle=col.petrol; ctx.beginPath(); ctx.arc(cx,cy,5,0,7); ctx.fill();
+    ctx.fillStyle=col.petrol; ctx.font="600 11px ui-monospace,Menlo,monospace";
+    ctx.textAlign = cx>W-140?"right":"left"; ctx.textBaseline="bottom";
+    ctx.fillText((state.panel==="field"?"2+1 = ":"K="+curK+" = ")+cf.toFixed(3), cx+(cx>W-140?-9:9), cy-7);
+  }
+
+  // ---- wiring ----
+  function bindRange(id,key,scale){ var el=$(id); el.addEventListener("input",function(){ state[key]=(+el.value)/scale; render(); }); }
+  bindRange("se","se",100); bindRange("sp","sp",100);
+  bindRange("pa","pa",100); bindRange("pb","pb",100); bindRange("gap","gap",100);
+  $("k").addEventListener("input",function(){ state.k=+this.value; render(); });
+
+  $("lidc").addEventListener("click",function(){
+    state.se=0.948; state.sp=0.787; $("se").value=95; $("sp").value=79; // sliders snap near; readout shows exact
+    // keep exact measured values regardless of slider granularity:
+    $("se_v").textContent="0.948"; $("sp_v").textContent="0.787"; render();
+  });
+  function setPanel(p){ state.panel=p;
+    $("d_field").setAttribute("aria-pressed", p==="field"); $("d_maj").setAttribute("aria-pressed", p==="maj");
+    $("k").hidden = p!=="maj"; render();
+  }
+  $("d_field").addEventListener("click",function(){ setPanel("field"); });
+  $("d_maj").addEventListener("click",function(){ setPanel("maj"); });
+
+  // re-theme the canvas when the viewer flips theme
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  if(window.matchMedia){ try{ window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",render);}catch(e){} }
+  window.addEventListener("resize",function(){ render(); });
+  render();
+})();
+</script>
